@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini LinkedIn – Sign In</title>
+  <meta name="description" content="Mini AI LinkedIn – Connect with professionals, share your work, and grow your network."/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%); }
+    .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+    .btn-primary { background: linear-gradient(135deg, #0a66c2, #0073b1); transition: all 0.3s ease; }
+    .btn-primary:hover { background: linear-gradient(135deg, #0073b1, #005f9e); transform: translateY(-1px); box-shadow: 0 8px 25px rgba(10,102,194,0.4); }
+    .input-field { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); transition: all 0.3s ease; }
+    .input-field:focus { background: rgba(255,255,255,0.12); border-color: #0a66c2; box-shadow: 0 0 0 3px rgba(10,102,194,0.2); outline: none; }
+    .tab-active { border-bottom: 2px solid #0a66c2; color: #60a5fa; }
+    .logo-icon { background: linear-gradient(135deg, #0a66c2, #0073b1); }
+    .feature-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+    .google-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+    .google-btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+    @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    .float-anim { animation: float 4s ease-in-out infinite; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp 0.7s ease forwards; }
+    .error-msg { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); }
+    .success-msg { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); }
+  </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+
+    <!-- Left: Branding -->
+    <div class="text-white space-y-8 fade-up hidden lg:block">
+      <div class="flex items-center gap-3">
+        <div class="logo-icon w-12 h-12 rounded-xl flex items-center justify-center">
+          <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/>
+          </svg>
+        </div>
+        <span class="text-2xl font-bold text-blue-400">Mini LinkedIn</span>
+      </div>
+
+      <div>
+        <h1 class="text-4xl font-bold leading-tight mb-4">
+          Welcome to your<br/>
+          <span class="text-blue-400">professional</span> community
+        </h1>
+        <p class="text-gray-400 text-lg leading-relaxed">Connect with professionals, share achievements, discover opportunities, and grow your network with AI-powered insights.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="feature-card rounded-xl p-4 flex items-start gap-3 float-anim" style="animation-delay:0s">
+          <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+            <span class="text-xl">🤖</span>
+          </div>
+          <div>
+            <h3 class="font-semibold text-white">AI-Powered Features</h3>
+            <p class="text-gray-400 text-sm">Enhance your bio and posts with Groq AI for maximum professional impact.</p>
+          </div>
+        </div>
+        <div class="feature-card rounded-xl p-4 flex items-start gap-3 float-anim" style="animation-delay:1.5s">
+          <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+            <span class="text-xl">🔗</span>
+          </div>
+          <div>
+            <h3 class="font-semibold text-white">Skill Match Networking</h3>
+            <p class="text-gray-400 text-sm">Get notified when you share skills with other professionals.</p>
+          </div>
+        </div>
+        <div class="feature-card rounded-xl p-4 flex items-start gap-3 float-anim" style="animation-delay:3s">
+          <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+            <span class="text-xl">📰</span>
+          </div>
+          <div>
+            <h3 class="font-semibold text-white">Live Professional Feed</h3>
+            <p class="text-gray-400 text-sm">Share posts with images, get likes and comments from your network.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Auth Card -->
+    <div class="fade-up" style="animation-delay:0.2s">
+      <div class="glass rounded-2xl p-8 max-w-md mx-auto">
+        <!-- Mobile Logo -->
+        <div class="flex items-center gap-3 mb-6 lg:hidden">
+          <div class="logo-icon w-10 h-10 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/>
+            </svg>
+          </div>
+          <span class="text-xl font-bold text-blue-400">Mini LinkedIn</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-white/10 mb-6">
+          <button id="loginTab" onclick="switchTab('login')" class="tab-active flex-1 pb-3 text-sm font-semibold text-center transition-all">Sign In</button>
+          <button id="signupTab" onclick="switchTab('signup')" class="flex-1 pb-3 text-sm font-semibold text-center text-gray-400 transition-all">Create Account</button>
+        </div>
+
+        <!-- Alert -->
+        <div id="alertBox" class="hidden rounded-lg p-3 mb-4 text-sm"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="text-gray-300 text-sm font-medium block mb-1.5">Email</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" required
+              class="input-field w-full rounded-lg px-4 py-3 text-white placeholder-gray-500 text-sm"/>
+          </div>
+          <div>
+            <label class="text-gray-300 text-sm font-medium block mb-1.5">Password</label>
+            <input id="loginPassword" type="password" placeholder="••••••••" required
+              class="input-field w-full rounded-lg px-4 py-3 text-white placeholder-gray-500 text-sm"/>
+          </div>
+          <button id="loginBtn" type="submit"
+            class="btn-primary w-full py-3 rounded-lg text-white font-semibold text-sm">
+            Sign In
+          </button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+          <div>
+            <label class="text-gray-300 text-sm font-medium block mb-1.5">Full Name</label>
+            <input id="signupName" type="text" placeholder="John Doe" required
+              class="input-field w-full rounded-lg px-4 py-3 text-white placeholder-gray-500 text-sm"/>
+          </div>
+          <div>
+            <label class="text-gray-300 text-sm font-medium block mb-1.5">Email</label>
+            <input id="signupEmail" type="email" placeholder="you@example.com" required
+              class="input-field w-full rounded-lg px-4 py-3 text-white placeholder-gray-500 text-sm"/>
+          </div>
+          <div>
+            <label class="text-gray-300 text-sm font-medium block mb-1.5">Password</label>
+            <input id="signupPassword" type="password" placeholder="Min 6 characters" required
+              class="input-field w-full rounded-lg px-4 py-3 text-white placeholder-gray-500 text-sm"/>
+          </div>
+          <button id="signupBtn" type="submit"
+            class="btn-primary w-full py-3 rounded-lg text-white font-semibold text-sm">
+            Create Account
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center my-5">
+          <div class="flex-1 border-t border-white/10"></div>
+          <span class="px-3 text-gray-500 text-xs">or continue with</span>
+          <div class="flex-1 border-t border-white/10"></div>
+        </div>
+
+        <!-- Google Sign-In -->
+        <button onclick="handleGoogleSignIn()" class="google-btn w-full py-3 rounded-lg text-white font-medium text-sm flex items-center justify-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/firebase-config.js"></script>
+  <script>
+    const API = 'http://localhost:5000/api';
+
+    function switchTab(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const loginTab = document.getElementById('loginTab');
+      const signupTab = document.getElementById('signupTab');
+      clearAlert();
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        loginTab.classList.add('tab-active');
+        loginTab.classList.remove('text-gray-400');
+        signupTab.classList.remove('tab-active');
+        signupTab.classList.add('text-gray-400');
+      } else {
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        signupTab.classList.add('tab-active');
+        signupTab.classList.remove('text-gray-400');
+        loginTab.classList.remove('tab-active');
+        loginTab.classList.add('text-gray-400');
+      }
+    }
+
+    function showAlert(msg, type='error') {
+      const box = document.getElementById('alertBox');
+      box.className = `rounded-lg p-3 mb-4 text-sm ${type === 'error' ? 'error-msg text-red-300' : 'success-msg text-emerald-300'}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function clearAlert() { document.getElementById('alertBox').classList.add('hidden'); }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.textContent = loading ? 'Please wait...' : btn.dataset.originalText || btn.textContent;
+    }
+
+    async function syncUser(user) {
+      const token = await user.getIdToken();
+      await fetch(`${API}/users/sync`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+      });
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearAlert();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      setLoading('loginBtn', true);
+      try {
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+        await syncUser(cred.user);
+        window.location.href = 'feed.html';
+      } catch (err) {
+        if (err.code === 'auth/configuration-not-found') {
+          showAlert('Firebase Auth configuration is missing. Please ensure Email/Password provider is enabled in the Firebase Console.');
+        } else {
+          showAlert(err.message);
+        }
+        setLoading('loginBtn', false);
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      clearAlert();
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+      setLoading('signupBtn', true);
+      try {
+        const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+        await cred.user.updateProfile({ displayName: name });
+        await syncUser(cred.user);
+        showAlert('Account created! Redirecting...', 'success');
+        setTimeout(() => window.location.href = 'feed.html', 1000);
+      } catch (err) {
+        if (err.code === 'auth/configuration-not-found') {
+          showAlert('Firebase Auth configuration is missing. Please ensure Email/Password provider is enabled in the Firebase Console.');
+        } else {
+          showAlert(err.message);
+        }
+        setLoading('signupBtn', false);
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      clearAlert();
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        const cred = await firebase.auth().signInWithPopup(provider);
+        await syncUser(cred.user);
+        window.location.href = 'feed.html';
+      } catch (err) {
+        if (err.code === 'auth/configuration-not-found') {
+          showAlert('Firebase Auth configuration is missing. Please ensure Google provider is enabled in the Firebase Console.');
+        } else {
+          showAlert(err.message);
+        }
+      }
+    }
+
+    // Redirect if already logged in
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) window.location.href = 'feed.html';
+    });
+
+    // Store original button texts
+    document.getElementById('loginBtn').dataset.originalText = 'Sign In';
+    document.getElementById('signupBtn').dataset.originalText = 'Create Account';
+  </script>
+</body>
+</html>
